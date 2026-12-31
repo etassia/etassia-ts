@@ -2,7 +2,7 @@
 // Unported fallback for options the native engine cannot reproduce.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderWithOptions, UnportedError, EtassiaError } from "../dist/index.js";
+import { renderWithOptions, UnportedError, EtassiaError, version, versionTriple } from "../dist/index.js";
 
 const FLOWCHART = "flowchart TD\n  A[Start] --> B[End]\n";
 const PLANTUML = "@startuml\nAlice -> Bob : hello\n@enduml\n";
@@ -29,4 +29,15 @@ test("invalid option value raises EtassiaError", () => {
     () => renderWithOptions(FLOWCHART, { verbose: "not-a-bool" }),
     (e) => e instanceof EtassiaError && e.errorClass === "InvalidArgument",
   );
+});
+
+
+test("version reports the documented triple", () => {
+  const info = version();
+  assert.equal(info.document, "0.1");
+  assert.equal(info.layout_engine, "elkr");
+  assert.equal(info.algorithm, "layered");
+  assert.equal(info.renderer, "etassia");
+  assert.equal(info.triple.layout_engine.name, "elkr");
+  assert.deepEqual(versionTriple(), info);
 });

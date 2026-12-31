@@ -24,6 +24,8 @@ interface Exports {
   etassia_dealloc(ptr: number, len: number): void;
   etassia_render(ptr: number, len: number): number;
   etassia_render_options(ptr: number, len: number, optsPtr: number, optsLen: number): number;
+  etassia_version(): number;
+  etassia_version_triple(): number;
   etassia_render_dim(ptr: number, len: number): number;
   etassia_detect(ptr: number, len: number): number;
   etassia_result_ptr(): number;
@@ -145,4 +147,37 @@ export function detect(source: string): string {
  */
 export function renderDim(source: string): string {
   return call("etassia_render_dim", source);
+}
+
+export interface VersionTriple {
+  document: string;
+  dim: string;
+  dim_version: string;
+  layout_engine: string;
+  layout_engine_version: string;
+  algorithm: string;
+  renderer: string;
+  renderer_version: string;
+  runtime: string;
+  triple: {
+    document: string;
+    layout_engine: { name: string; version: string; algorithm: string };
+    renderer: { name: string; version: string; runtime: string };
+  };
+}
+
+/** Report the DIM SPEC §4 version triple. */
+export function version(): VersionTriple {
+  const w = wasm();
+  const status = w.etassia_version();
+  const out = new TextDecoder().decode(
+    new Uint8Array(w.memory.buffer, w.etassia_result_ptr(), w.etassia_result_len()),
+  );
+  if (status === 0) return JSON.parse(out) as VersionTriple;
+  const e = JSON.parse(out) as { class: string; message: string; line: number; col: number };
+  throw new EtassiaError(e.message, e.class, e.line, e.col);
+}
+
+export function versionTriple(): VersionTriple {
+  return version();
 }
