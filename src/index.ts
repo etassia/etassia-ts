@@ -23,6 +23,7 @@ interface Exports {
   etassia_alloc(len: number): number;
   etassia_dealloc(ptr: number, len: number): void;
   etassia_render(ptr: number, len: number): number;
+  etassia_render_options(ptr: number, len: number, optsPtr: number, optsLen: number): number;
   etassia_render_dim(ptr: number, len: number): number;
   etassia_detect(ptr: number, len: number): number;
   etassia_result_ptr(): number;
@@ -93,6 +94,42 @@ function call(
  */
 export function render(source: string): string {
   return call("etassia_render", source);
+}
+
+export interface RenderOptions {
+  notation?: string;
+  theme?: string;
+  layout_engine?: string;
+  today?: string;
+  verbose?: boolean;
+}
+
+/**
+ * Render with engine options. Unsupported option values throw
+ * UnportedError so callers can fall back to the Ruby reference.
+ */
+export function renderWithOptions(source: string, options: RenderOptions): string {
+  const w = wasm();
+  const bytes = new TextEncoder().encode(source);
+  const opts = new TextEncoder().encode(JSON.stringify(options));
+  const ptr = w.etassia_alloc(bytes.length);
+  const optsPtr = w.etassia_alloc(opts.length);
+  new Uint8Array(w.memory.buffer, ptr, bytes.length).set(bytes);
+  new Uint8Array(w.memory.buffer, optsPtr, opts.length).set(opts);
+  let status: number;
+  try {
+    status = w.etassia_render_options(ptr, bytes.length, optsPtr, opts.length);
+  } finally {
+    w.etassia_dealloc(ptr, bytes.length);
+    w.etassia_dealloc(optsPtr, opts.length);
+  }
+  const out = new TextDecoder().decode(
+    new Uint8Array(w.memory.buffer, w.etassia_result_ptr(), w.etassia_result_len()),
+  );
+  if (status === 0) return out;
+  const e = JSON.parse(out) as { class: string; message: string; line: number; col: number };
+  if (e.class === "Unported") throw new UnportedError(e.message);
+  throw new EtassiaError(e.message, e.class, e.line, e.col);
 }
 
 /** Detect the diagram type name of `source`. Throws EtassiaError when undetectable. */

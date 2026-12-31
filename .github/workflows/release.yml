@@ -44,7 +44,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Golden, DIM and API suites
-        run: node --test test/golden.test.mjs test/dim.test.mjs test/api.test.mjs
+        run: node --test test/golden.test.mjs test/dim.test.mjs test/api.test.mjs test/options.test.mjs
       - name: Pack
         run: |
           mkdir -p pkg
