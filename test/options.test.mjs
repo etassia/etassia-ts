@@ -44,11 +44,7 @@ test("version reports the documented triple", () => {
 
 
 test("dot notation renders a Graphviz source", () => {
-  const svg = render("digraph G {
-  A [label="Start"];
-  A -> B;
-}
-");
+  const svg = render('digraph G {\n  A [label="Start"];\n  A -> B;\n}\n');
   assert.ok(svg.startsWith("<svg"));
   assert.ok(svg.includes("Start"));
 });
