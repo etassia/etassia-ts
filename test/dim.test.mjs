@@ -3,7 +3,13 @@
 // document always draws the same bytes. See etassia/docs emitter-guide.md.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { renderDim, EtassiaError } from "../dist/index.js";
+
+const dimGolden = process.env.ETASSIA_DIM_GOLDEN ?? fileURLToPath(
+  new URL("../etassia-rs/crates/etassia-dim/tests/golden/flowchart-as-dim.svg", import.meta.url),
+);
 
 const personGraph = JSON.stringify({
   dim: "0.1",
@@ -42,6 +48,11 @@ test("renderDim draws a DIM document to SVG", () => {
 
 test("the same document draws the same bytes", () => {
   assert.equal(renderDim(personGraph), renderDim(personGraph));
+});
+
+test("the specification example matches the Rust golden byte for byte", () => {
+  const example = readFileSync(new URL("../etassia-rs/docs/dim/examples/flowchart-as-dim.json", import.meta.url), "utf8");
+  assert.equal(renderDim(example), readFileSync(dimGolden, "utf8"));
 });
 
 test("a foreign DIM version raises Unsupported", () => {

@@ -14,6 +14,10 @@ const golden = process.env.ETASSIA_GOLDEN_DIR ?? fileURLToPath(new URL("../etass
 const manifest = JSON.parse(readFileSync(join(golden, "manifest.json"), "utf8"));
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
+// The fallback buckets that exist to prove the Ruby fallback path; every
+// other corpus type is ported and must render byte-identically.
+const FALLBACK_TYPES = new Set(["error", "unknown", "sankey"]);
+
 test("golden corpus is byte-identical to Ruby", () => {
   const counts = {};
   const failures = [];
@@ -27,14 +31,16 @@ test("golden corpus is byte-identical to Ruby", () => {
       if (got.equals(want)) e.match++;
       else { e.mismatch++; failures.push(c.case); }
     } catch (err) {
-      if (err instanceof UnportedError) e.unported++;
+      if (err instanceof UnportedError && FALLBACK_TYPES.has(c.type)) e.unported++;
       else { e.mismatch++; failures.push(`${c.case}: ${err.message}`); }
     }
   }
   console.log(JSON.stringify(counts, null, 1));
   const tot = Object.values(counts).reduce((a, c) => ({ match: a.match + c.match, mismatch: a.mismatch + c.mismatch, unported: a.unported + c.unported }), { match: 0, mismatch: 0, unported: 0 });
   console.log("TOTAL", JSON.stringify(tot), "cases", manifest.cases.length);
-  assert.deepEqual(failures.slice(0, 5), []);
+  assert.equal(tot.match + tot.mismatch + tot.unported, manifest.cases.length);
+  assert.ok(tot.match >= 1800, `natively matched count dropped: ${tot.match}`);
+  assert.deepEqual(failures, []);
 });
 
 test("unported cases surface as UnportedError", () => {
