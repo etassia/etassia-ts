@@ -33,6 +33,32 @@ try {
 `detect(source)` returns the diagram type name and throws `EtassiaError` when
 the type is undetectable.
 
+## Full API
+
+```ts
+import {
+  render, renderWithOptions, renderDim, detect, version, versionTriple,
+  EtassiaError, UnportedError,
+} from "etassia";
+
+render("flowchart TD\n  A --> B\n");
+renderWithOptions("flowchart TD\n  A --> B\n", { theme: "dark" });
+renderDim(dimDocumentJson);        // DIM 0.1 document → SVG
+detect("pie\n  \"a\": 1\n");    // "pie"
+version();                          // VersionTriple { document, layout_engine, renderer }
+versionTriple();                    // alias of version()
+```
+
+`renderWithOptions` accepts `{ theme?, notation?, layout_engine?, today?, verbose? }`
+matching the Rust `RenderOptions` wire options. `UnportedError` signals a
+diagram type recognized by the engine but not ported to the Rust/wasm runtime;
+`EtassiaError` carries `errorClass`, `line` and `col` for invalid input.
+
+Framework wrappers can call the same functions from a Vite/Next/Vue build; the
+package is platform-independent WebAssembly and needs no Node built-ins in the
+browser. Run `node --test test/` after `npm run build` to execute the API, DIM,
+options and golden-corpus parity suites.
+
 ## Engine pinning and releases
 
 Every release of this package vendors the engine built from one exact
