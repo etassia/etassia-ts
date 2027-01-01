@@ -120,3 +120,26 @@ called, which keeps an unexpected import visible instead of silent. Rendering
 allocates the source in linear memory, calls `etassia_render` or
 `etassia_detect`, and reads the result back through the result pointer; the
 source allocation is released even when the call fails.
+
+## Snapshot helper and bundle budget
+
+`etassia/snapshot` ships Vitest/Jest-friendly assertion helpers:
+
+```ts
+import { snapshotSvg, svgSha256, expectSvgSnapshot } from "etassia/snapshot";
+
+const svg = snapshotSvg("flowchart TD\n  A --> B\n");
+expectSvgSnapshot(svg, committedSvg); // byte-exact comparison with hash diagnostics
+svgSha256(svg);                       // hex SHA-256
+```
+
+The wasm module is platform-independent, so the same source and version triple
+produce identical bytes in Node, browsers and Web Workers. A worker only needs
+to instantiate `dist/etassia.wasm` and call the same C ABI exports; the JS
+wrapper moves bytes and does no rendering. `npm run budget` enforces gzip
+budgets: measured 3,177,237 bytes for `etassia.wasm` (all Mermaid types plus
+DIM), 2,952 bytes for `index.js` and 486 bytes for `snapshot.js`; the Mermaid 13
+npm package is 17 MB unpacked with lazy-load chunks. Etassia keeps one
+platform-independent wasm module so byte parity cannot drift between
+per-notation builds; per-notation splits remain an option if the budget is
+raised by the owner.

@@ -7,13 +7,14 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }, "./snapshot": { "types": "./dist/snapshot.d.ts", "default": "./dist/snapshot.js" } },
   "files": ["dist"],
   "engines": { "node": ">=20" },
   "scripts": {
     "build:wasm": "node scripts/build-wasm.mjs",
     "build": "npm run build:wasm && tsc -p tsconfig.json",
-    "test": "npm run build && node --test test/golden.test.mjs test/dim.test.mjs test/api.test.mjs test/options.test.mjs",
+    "test": "npm run build && node --test test/golden.test.mjs test/dim.test.mjs test/api.test.mjs test/options.test.mjs test/snapshot.test.mjs",
+    "budget": "node scripts/bundle-budget.mjs",
     "prepublishOnly": "npm run build"
   },
   "devDependencies": {
