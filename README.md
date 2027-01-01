@@ -139,7 +139,11 @@ to instantiate `dist/etassia.wasm` and call the same C ABI exports; the JS
 wrapper moves bytes and does no rendering. `npm run budget` enforces gzip
 budgets: measured 3,177,237 bytes for `etassia.wasm` (all Mermaid types plus
 DIM), 2,952 bytes for `index.js` and 486 bytes for `snapshot.js`; the Mermaid 13
-npm package is 17 MB unpacked with lazy-load chunks. Etassia keeps one
+npm package is 17 MB unpacked with lazy-load chunks. On an Apple M1 Max with
+Node 24.24.0 (2027-01-01), a warm flowchart render took ~0.31 ms after ~1.66 s
+first-render/wasm instantiation (module import ~8 ms); Mermaid 13.0.0 measured
+~40.2 ms warm, ~2.40 s first render and ~2.14 s import in the same Node process
+harness. Etassia keeps one
 platform-independent wasm module so byte parity cannot drift between
 per-notation builds; per-notation splits remain an option if the budget is
 raised by the owner.
