@@ -1,6 +1,7 @@
 // Render options through the wasm engine: built-in themes, notation, and
 // Unported fallback for options the native engine cannot reproduce.
 import test from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { render, renderWithOptions, UnportedError, EtassiaError, version, versionTriple } from "../dist/index.js";
 
@@ -47,4 +48,14 @@ test("dot notation renders a Graphviz source", () => {
   const svg = render('digraph G {\n  A [label="Start"];\n  A -> B;\n}\n');
   assert.ok(svg.startsWith("<svg"));
   assert.ok(svg.includes("Start"));
+});
+
+
+test("metadata option injects SVG SHA-256 and version triple", () => {
+  const plain = render(FLOWCHART);
+  const svg = renderWithOptions(FLOWCHART, { metadata: true });
+  const hash = createHash("sha256").update(plain).digest("hex");
+  assert.ok(!plain.includes("data-etassia-svg-sha256"));
+  assert.ok(svg.includes(`data-etassia-svg-sha256="${hash}"`));
+  assert.ok(svg.includes("data-etassia-version-triple="));
 });
