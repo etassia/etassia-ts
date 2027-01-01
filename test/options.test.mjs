@@ -35,7 +35,7 @@ test("invalid option value raises EtassiaError", () => {
 
 test("version reports the documented triple", () => {
   const info = version();
-  assert.equal(info.document, "0.1");
+  assert.equal(info.document, "0.2");
   assert.equal(info.layout_engine, "elkr");
   assert.equal(info.algorithm, "layered");
   assert.equal(info.renderer, "etassia");
