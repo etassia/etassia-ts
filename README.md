@@ -49,8 +49,9 @@ version();                          // VersionTriple { document, layout_engine, 
 versionTriple();                    // alias of version()
 ```
 
-`renderWithOptions` accepts `{ theme?, notation?, layout_engine?, today?, verbose? }`
-matching the Rust `RenderOptions` wire options. `UnportedError` signals a
+`renderWithOptions` accepts `{ theme?, notation?, layout_engine?, today?, verbose?, metadata? }`
+matching the Rust `RenderOptions` wire options. `metadata: true` embeds
+`data-etassia-svg-sha256` and `data-etassia-version-triple` on the root SVG. `UnportedError` signals a
 diagram type recognized by the engine but not ported to the Rust/wasm runtime;
 `EtassiaError` carries `errorClass`, `line` and `col` for invalid input.
 
