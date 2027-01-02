@@ -154,7 +154,7 @@ The wasm module is platform-independent, so the same source and version triple
 produce identical bytes in Node, browsers and Web Workers. A worker only needs
 to instantiate `dist/etassia.wasm` and call the same C ABI exports; the JS
 wrapper moves bytes and does no rendering. `npm run budget` enforces gzip
-budgets: measured 3,398,767 bytes for `etassia.wasm` (all Mermaid types plus
+budgets: measured 3,326,344 bytes for `etassia.wasm` (all Mermaid types plus
 DIM), 2,034 bytes for `index.js` and 486 bytes for `snapshot.js`. Run
 `npm run bench` for a dated snapshot against pinned Mermaid 13.0.0 deterministic
 Node (module import, first render, warm median/p95/mean over distinct sources,
