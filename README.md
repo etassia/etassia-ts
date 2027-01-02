@@ -94,6 +94,23 @@ installs it through rustup when rustup is available. When `ETASSIA_ENGINE_DIR`
 points at a local etassia-rs checkout, the build compiles that checkout instead
 of the pin, which is the workflow for engine development.
 
+## Benchmarks
+
+```sh
+npm run bench                     # markdown summary to stdout
+node scripts/benchmark.mjs --json # machine-readable JSON
+```
+
+The harness starts a fresh Node process per engine and measures dynamic module
+import, first render (including lazy wasm instantiation or Mermaid
+initialisation), warm median/p95/mean over distinct flowchart sources
+(`BENCH_SOURCES`, default 100, times `BENCH_ROUNDS`, default 5), a batch pass,
+RSS and package artifact sizes. Mermaid is loaded from the pinned
+`../etassia/node_modules/mermaid` dependency (13.0.0) by default; set
+`ETASSIA_MERMAID_ENTRY=/path/to/mermaid.esm.mjs` to point at another checkout.
+Timing code is in `scripts/benchmark.mjs`; results are a dated single-machine
+snapshot, not a guarantee.
+
 The installed tarball is smoked separately from the build: `npm pack` produces
 the tarball, the tarball is installed into a clean project, and
 `scripts/smoke_installed_npm.mjs` renders one golden case and compares the
@@ -137,13 +154,12 @@ The wasm module is platform-independent, so the same source and version triple
 produce identical bytes in Node, browsers and Web Workers. A worker only needs
 to instantiate `dist/etassia.wasm` and call the same C ABI exports; the JS
 wrapper moves bytes and does no rendering. `npm run budget` enforces gzip
-budgets: measured 3,177,237 bytes for `etassia.wasm` (all Mermaid types plus
-DIM), 2,952 bytes for `index.js` and 486 bytes for `snapshot.js`; the Mermaid 13
-npm package is 17 MB unpacked with lazy-load chunks. On an Apple M1 Max with
-Node 24.24.0 (2027-01-01), a warm flowchart render took ~0.31 ms after ~1.66 s
-first-render/wasm instantiation (module import ~8 ms); Mermaid 13.0.0 measured
-~40.2 ms warm, ~2.40 s first render and ~2.14 s import in the same Node process
-harness. Etassia keeps one
-platform-independent wasm module so byte parity cannot drift between
-per-notation builds; per-notation splits remain an option if the budget is
-raised by the owner.
+budgets: measured 3,398,767 bytes for `etassia.wasm` (all Mermaid types plus
+DIM), 2,034 bytes for `index.js` and 486 bytes for `snapshot.js`. Run
+`npm run bench` for a dated snapshot against pinned Mermaid 13.0.0 deterministic
+Node (module import, first render, warm median/p95/mean over distinct sources,
+batch throughput, RSS and artifact sizes); each engine runs in a fresh child
+process, and the report records host, runtime versions and date with every run.
+Etassia keeps one platform-independent wasm module so byte parity cannot drift
+between per-notation builds; per-notation splits remain an option if the budget
+is raised by the owner.
